@@ -208,7 +208,7 @@ function chapterState(m, done, free) {
 }
 
 /* ── STORAGE ──────────────────────────────────────────────────────── */
-const DEFAULTS = { done: {}, notes: {}, guide: {}, check: {}, settings: { freeMode: false, sounds: true, reminder: false, seenIntro: false } };
+const DEFAULTS = { done: {}, notes: {}, guide: {}, settings: { freeMode: false, sounds: true, reminder: false, seenIntro: false } };
 async function loadJSON(key, fallback) {
   try { const r = await window.storage.get(key); if (r && r.value) return JSON.parse(r.value); }
   catch (e) { /* brak klucza — start od zera */ }
@@ -262,7 +262,7 @@ body{
     radial-gradient(760px 700px at 55% 115%, rgba(251,191,36,.08), transparent 60%),
     var(--bg);
   color:var(--text);font-family:var(--body);font-size:15px;line-height:1.55;
-  -webkit-font-smoothing:antialiased;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;
 }
 body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -271,7 +271,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 ::selection{background:rgba(74,222,128,.3)}
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}
 
-.phone{max-width:430px;margin:0 auto;min-height:100dvh;position:relative;padding:20px 18px 126px}
+.phone{max-width:430px;margin:0 auto;min-height:100dvh;position:relative;padding:calc(20px + env(safe-area-inset-top)) 18px 126px}
 .viewwrap{animation:viewin .28s cubic-bezier(.2,.8,.3,1) both}
 @keyframes viewin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
@@ -412,7 +412,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 
 .mentor{position:fixed;inset:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;z-index:50;
   background:var(--bg2);display:flex;flex-direction:column}
-.mhead{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--stroke);
+.mhead{display:flex;align-items:center;gap:10px;padding:calc(13px + env(safe-area-inset-top)) 16px 13px;border-bottom:1px solid var(--stroke);
   background:rgba(7,11,24,.85);backdrop-filter:blur(14px)}
 .mava{width:44px;height:44px;border-radius:16px;background:rgba(167,139,250,.13);border:1.5px solid rgba(167,139,250,.6);
   display:grid;place-items:center;box-shadow:0 0 18px rgba(167,139,250,.35);overflow:hidden}
@@ -539,7 +539,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .grnlink{display:inline-block;margin-top:5px;font-family:var(--disp);font-weight:700;font-size:12.5px;color:var(--green)}
 
 /* — onboarding / intro — */
-.introwrap{min-height:100dvh;display:flex;flex-direction:column;padding:22px 22px calc(24px + env(safe-area-inset-bottom))}
+.introwrap{min-height:100dvh;display:flex;flex-direction:column;padding:calc(22px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
 .introSkip{align-self:flex-end;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--muted);
   border:1px solid var(--stroke2);border-radius:999px;padding:6px 13px;background:rgba(255,255,255,.04)}
 .introMain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:15px}
@@ -554,23 +554,10 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .introdot{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.16);transition:all .25s}
 .introdot.on{width:26px;background:linear-gradient(90deg,#66EBA6,#2FBF71)}
 
-/* — checklista sesji (odhaczanie punkt po punkcie) — */
-.clitem{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--stroke);background:rgba(255,255,255,.03);transition:background .15s,border-color .15s}
-.clitem:active{transform:scale(.99)}
-.clitem.on{border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.07)}
-.clbox{width:26px;height:26px;border-radius:9px;border:2px solid var(--stroke2);display:grid;place-items:center;flex-shrink:0;color:var(--greenink);margin-top:1px;transition:background .15s,border-color .15s}
-.clitem.on .clbox{background:linear-gradient(160deg,#66EBA6,#2FBF71);border-color:transparent}
-.clbody{display:block;min-width:0;flex:1}
-.clkicker{display:block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
-.cltext2{display:block;font-size:14px;line-height:1.4}
-.clitem.on .cltext2{color:var(--muted)}
-.cldone{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(74,222,128,.4);background:rgba(74,222,128,.07);font-size:13px;text-align:center}
-
 /* — nawigacja poradnika (duża strzałka w prawym dolnym rogu + swipe) — */
 .gstep{animation:gslide .26s cubic-bezier(.2,.8,.3,1);touch-action:pan-y}
 @keyframes gslide{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 .gnav{display:flex;align-items:center;gap:12px;margin-top:16px}
-.gnavhint{flex:1;font-size:11.5px;line-height:1.3}
 .gback{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:rgba(255,255,255,.05);border:1px solid var(--stroke2);color:var(--muted)}
 .gback:active{transform:scale(.92)}
 .gnext{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:var(--greenink);background:linear-gradient(135deg,#66EBA6,#2FBF71);border:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 14px 28px -8px rgba(74,222,128,.55)}
@@ -1123,59 +1110,18 @@ function GuidePlayer({ l, prog, setStep, openMentor }) {
         {viewIdx > 0
           ? <button className="gback" onClick={prevStep} aria-label="Poprzedni krok"><Icon name="chevL" size={20} /></button>
           : <span style={{ width: 40 }} />}
-        <span className="gnavhint mut">{finished && viewIdx === total - 1 ? "Poradnik ukończony" : (atFrontier ? "Odhacz i przejdź dalej" : "Przesuń palcem lub użyj strzałki")}</span>
-        <button className={"gnext" + (finished && viewIdx === total - 1 ? " done" : "")} onClick={advance}
+        <span style={{ flex: 1 }} />
+        <button className={"gnext" + (viewIdx === total - 1 ? " done" : "")} onClick={advance}
                 aria-label={viewIdx < total - 1 ? "Następny krok" : "Zakończ poradnik"}>
-          {finished && viewIdx === total - 1 ? <Icon name="check" size={24} /> : <Icon name="arrowR" size={24} />}
+          {viewIdx === total - 1 ? <Icon name="check" size={26} /> : <Icon name="arrowR" size={24} />}
         </button>
       </div>
-      {finished && (
-        <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 12, border: "2px solid rgba(74,222,128,.45)", background: "rgba(74,222,128,.07)", fontSize: 13 }}>
-          <Icon name="check" size={14} style={{ verticalAlign: "-2px", marginRight: 6, color: "var(--green)" }} />Poradnik ukończony — sprawdź warunek zwycięstwa niżej i zalicz quest!
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Checklist({ l, prog, setCheck }) {
-  const items = [
-    { k: "Cel lekcji", t: l.title },
-    { k: "Zadanie", t: l.task },
-    { k: "Zaliczasz, gdy", t: l.done },
-  ];
-  const saved = Array.isArray(prog.check && prog.check[l.id]) ? prog.check[l.id] : [];
-  const checked = new Set(saved);
-  const toggle = (i) => {
-    const s = new Set(checked);
-    s.has(i) ? s.delete(i) : s.add(i);
-    setCheck(l.id, [...s].sort((a, b) => a - b));
-  };
-  const allDone = items.every((_, i) => checked.has(i));
-  return (
-    <div className="card elev">
-      <div className="eyeb" style={{ color: "var(--green)" }}><Icon name="check" size={12} style={{ verticalAlign: "-2px", marginRight: 5 }} />Checklista sesji · {checked.size}/{items.length}</div>
-      <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
-        {items.map((it, i) => {
-          const on = checked.has(i);
-          return (
-            <button key={i} className={"clitem" + (on ? " on" : "")} onClick={() => toggle(i)} aria-pressed={on}>
-              <span className="clbox">{on ? <Icon name="check" size={16} /> : null}</span>
-              <span className="clbody">
-                <span className="clkicker">{it.k}</span>
-                <span className="cltext2">{inlineParse(it.t, "cl" + l.id + "-" + i)}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      {allDone && <div className="cldone"><Icon name="check" size={13} style={{ verticalAlign: "-2px", marginRight: 6, color: "var(--green)" }} />Wszystko odhaczone — możesz zaliczyć quest.</div>}
     </div>
   );
 }
 
 /* ── EKRAN 5/7 · KARTA QUESTU / BOSS ─────────────────────────────── */
-function Quest({ lessonId, prog, onComplete, onUncomplete, openMentor, goBack, setNote, setGuideStep, setCheck }) {
+function Quest({ lessonId, prog, onComplete, onUncomplete, openMentor, goBack, setNote, setGuideStep }) {
   const l = byId(lessonId);
   const boss = isBoss(l.id);
   const dn = !!prog.done[l.id];
@@ -1221,8 +1167,6 @@ function Quest({ lessonId, prog, onComplete, onUncomplete, openMentor, goBack, s
         <textarea className="notes" value={prog.notes[l.id] || ""} placeholder="Twoje wnioski, komendy, linki…"
                   onChange={(e) => setNote(l.id, e.target.value)} />
       </div>
-
-      <Checklist l={l} prog={prog} setCheck={setCheck} />
       <div style={{ height: 52 }} />
 
       <div className="questbar">
@@ -1615,7 +1559,6 @@ export default function App() {
         done: p.done || {},
         notes: p.notes || {},
         guide: p.guide || {},
-        check: p.check || {},
         settings: { ...DEFAULTS.settings, ...(p.settings || {}) },
       });
       setLoaded(true);
@@ -1640,7 +1583,6 @@ export default function App() {
 
   const setNote = (id, text) => setProg((p) => ({ ...p, notes: { ...p.notes, [id]: text } }));
   const setGuideStep = (id, n) => setProg((p) => ({ ...p, guide: { ...p.guide, [id]: n } }));
-  const setCheck = (id, n) => setProg((p) => ({ ...p, check: { ...p.check, [id]: n } }));
   const setSetting = (k, v) => setProg((p) => ({ ...p, settings: { ...p.settings, [k]: v } }));
   const finishIntro = () => { setSetting("seenIntro", true); setView({ name: "baza" }); };
 
@@ -1738,7 +1680,7 @@ export default function App() {
           ) : view.name === "quest" ? (
             <Quest lessonId={view.lessonId} prog={prog} onComplete={completeQuest} onUncomplete={uncomplete}
                    openMentor={(id) => setView({ name: "mentor", lessonId: id })}
-                   goBack={() => goMapa(byId(view.lessonId).moduleNum)} setNote={setNote} setGuideStep={setGuideStep} setCheck={setCheck} />
+                   goBack={() => goMapa(byId(view.lessonId).moduleNum)} setNote={setNote} setGuideStep={setGuideStep} />
           ) : view.name === "profil" ? (
             <Profil prog={prog} go={go} />
           ) : view.name === "ustawienia" ? (

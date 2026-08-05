@@ -1,72 +1,53 @@
-# Agenci·100 — kurs LangChain
+# Agents 100 — kurs LangChain (PWA)
 
 Grywalny kurs „Agenci AI z LangChain" — 100 questów, mapa wyprawy, XP i rangi,
-interaktywne poradniki z kodem linijka po linijce oraz mentor AI w każdej lekcji.
-Projekt jest gotowy pod **Railway** (produkcyjny serwer Express) i pod lokalny dev (Vite).
+interaktywne poradniki z kodem oraz mentor AI w każdej lekcji.
+Aplikacja jest **PWA** (instalowalna, działa offline po pierwszym wczytaniu) i dopasowana
+do telefonów — głównie iPhone 13 (obszary bezpieczne pod notch, brak gumkowania, ikona na ekran główny).
 
----
-
-## 🚂 Deploy na Railway (CLI — najszybciej)
-
+## Szybki start (dev)
 ```bash
-npm i -g @railway/cli     # jednorazowo
-railway login             # otworzy przeglądarkę
-railway init              # utwórz projekt (nadaj nazwę)
-railway up                # zbuduje i wdroży TEN folder
-railway domain            # wygeneruj publiczny URL (up sam nie wystawia serwisu)
+npm install
+npm run dev        # http://localhost:5173
 ```
+W trybie dev service worker jest wyłączony (czysty HMR). Mentora obsługuje proxy serwera Vite —
+klucz dodaj w `.env` (skopiuj `.env.example` → `.env`, wpisz `ANTHROPIC_API_KEY=...`, zrestartuj).
 
-Railway wykryje Node, uruchomi `npm install` → `npm run build` → `npm start` (serwer z `server.js`).
-Po `railway domain` dostajesz adres typu `https://agenci-100-production.up.railway.app`.
-
-### Mentor AI (opcjonalnie)
-Mentor korzysta z API Anthropic — reszta gry działa bez klucza.
-
+## Wersja PWA / produkcyjna (instalacja na telefon)
 ```bash
+npm run build
+npm start          # serwer Express na http://localhost:3000
+```
+Dopiero build ma aktywny service worker i pełny manifest — to jest instalowalna PWA.
+
+- **iPhone 13 (Safari):** otwórz adres → Udostępnij → **Dodaj do ekranu początkowego**.
+  Apka uruchamia się pełnoekranowo, z własną ikoną i tytułem „Agents 100".
+- **Android/Chrome / desktop:** pojawi się przycisk instalacji w pasku adresu.
+
+Najprościej wystawić to publicznie przez Railway (`railway up`, potem `railway domain`) —
+instrukcja niżej. Zmienną `ANTHROPIC_API_KEY` ustaw w panelu/CLI dla mentora.
+
+## Deploy na Railway
+```bash
+npm i -g @railway/cli
+railway login
+railway init
+railway up
+railway domain
 railway variables set ANTHROPIC_API_KEY=sk-ant-...
 ```
 
-Ustawienie zmiennej wyzwala redeploy. Klucz czyta wyłącznie serwer — **nie trafia do przeglądarki**.
-Klucz zdobędziesz na https://console.anthropic.com (Settings → API Keys).
-
-### Alternatywa: dashboard + GitHub
-1. Wypchnij projekt do repo na GitHub.
-2. https://railway.app → **New Project → Deploy from GitHub repo**.
-3. W zakładce **Variables** dodaj `ANTHROPIC_API_KEY` (opcjonalnie, dla mentora).
-4. W ustawieniach serwisu kliknij **Generate Domain**.
-
----
-
-## 💻 Lokalnie (dev)
-
-```bash
-npm install
-npm run dev        # http://localhost:5173 (otworzy się samo)
-```
-
-W trybie dev mentora obsługuje proxy w serwerze Vite. Klucz dodaj w `.env`
-(skopiuj `.env.example` → `.env`, wklej `ANTHROPIC_API_KEY=...`, zrestartuj serwer).
-
-Podgląd produkcyjnego builda lokalnie:
-```bash
-npm run build && npm start   # serwer Express na http://localhost:3000
-```
-
----
-
 ## Gdzie zapisują się dane?
-- **Postępy, notatki, poradniki, ustawienia, podmienione obrazki** — w `localStorage`
-  przeglądarki (prefiks `agenci100:`). To dane po stronie użytkownika, nie na serwerze.
-- **Rozmowy z mentorem** — również w `localStorage`, osobno per lekcja.
+Postępy, notatki, poradniki, ustawienia i obrazki — w `localStorage` przeglądarki
+(prefiks `agenci100:`). Rozmowy z mentorem również. To dane po stronie użytkownika.
 
 ## Struktura
 ```
-server.js           produkcyjny serwer (Express): serwuje dist/ + /api/anthropic
-vite.config.js      dev: build + proxy /api/anthropic dla mentora
-railway.json        builder + komenda startowa dla Railway
-index.html          punkt wejścia
-src/main.jsx        montaż Reacta
-src/App.jsx         cała aplikacja (gra + kurs 100 lekcji)
-src/storage.js      window.storage oparty na localStorage
-.env.example        wzór pliku z kluczem API (dla dev)
+server.js                produkcyjny serwer (Express): serwuje dist/ + /api/anthropic
+vite.config.js           dev: build + proxy /api/anthropic dla mentora
+public/manifest.webmanifest, sw.js, ikony   pliki PWA
+index.html               głowa PWA (manifest, ikony, meta iOS, tytuł Agents 100)
+src/main.jsx             montaż Reacta + rejestracja service workera (w produkcji)
+src/App.jsx              cała aplikacja (gra + kurs 100 lekcji)
+src/storage.js           window.storage oparty na localStorage
 ```
