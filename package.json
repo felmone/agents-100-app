@@ -1,15 +1,18 @@
 {
-  "name": "agenci-100-local",
+  "name": "agents-100-pwa",
   "private": true,
   "version": "2.0.0",
   "type": "module",
   "description": "Agenci·100 — grywalny kurs LangChain (100 questow)",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "start": "node server.js",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "postinstall": "npm run build"
   },
   "dependencies": {
     "react": "^18.3.1",
